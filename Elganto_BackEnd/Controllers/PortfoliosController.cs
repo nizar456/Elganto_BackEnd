@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Elganto_BackEnd.Infrastructure.Data;
 using Elganto_BackEnd.Domain.Entities;
@@ -8,9 +9,11 @@ namespace Elganto_BackEnd.Controllers;
 
 /// <summary>
 /// Portfolio controller handling portfolio CRUD operations.
+/// Requires JWT authentication for all endpoints.
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class PortfoliosController : ControllerBase
 {
     private readonly ApplicationDbContext _dbContext;
@@ -25,7 +28,15 @@ public class PortfoliosController : ControllerBase
     /// <summary>
     /// Get user's portfolio by user ID.
     /// </summary>
+    /// <param name="userId">The user's unique identifier (Guid)</param>
+    /// <returns>The user's portfolio details</returns>
+    /// <response code="200">Portfolio found and returned</response>
+    /// <response code="404">Portfolio not found for this user</response>
+    /// <response code="401">Unauthorized - JWT token required</response>
     [HttpGet("user/{userId}")]
+    [ProducesResponseType(typeof(PortfolioDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PortfolioDto>> GetUserPortfolio(Guid userId)
     {
         try
@@ -49,7 +60,15 @@ public class PortfoliosController : ControllerBase
     /// <summary>
     /// Get portfolio by ID.
     /// </summary>
+    /// <param name="id">The portfolio's unique identifier</param>
+    /// <returns>Portfolio details</returns>
+    /// <response code="200">Portfolio found</response>
+    /// <response code="404">Portfolio not found</response>
+    /// <response code="401">Unauthorized - JWT token required</response>
     [HttpGet("{id}")]
+    [ProducesResponseType(typeof(PortfolioDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PortfolioDto>> GetPortfolio(int id)
     {
         try
@@ -69,8 +88,17 @@ public class PortfoliosController : ControllerBase
 
     /// <summary>
     /// Create a new portfolio for user.
+    /// A user can only have one portfolio.
     /// </summary>
+    /// <param name="request">Portfolio creation request with user ID</param>
+    /// <returns>Created portfolio details</returns>
+    /// <response code="201">Portfolio created successfully</response>
+    /// <response code="400">User already has a portfolio</response>
+    /// <response code="401">Unauthorized - JWT token required</response>
     [HttpPost]
+    [ProducesResponseType(typeof(PortfolioDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<PortfolioDto>> CreatePortfolio([FromBody] CreatePortfolioRequest request)
     {
         try
@@ -135,7 +163,16 @@ public class PortfoliosController : ControllerBase
     /// <summary>
     /// Update portfolio publish status.
     /// </summary>
+    /// <param name="id">Portfolio ID</param>
+    /// <param name="request">Publish status request</param>
+    /// <returns>Success message</returns>
+    /// <response code="200">Portfolio updated</response>
+    /// <response code="404">Portfolio not found</response>
+    /// <response code="401">Unauthorized - JWT token required</response>
     [HttpPut("{id}/publish")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> UpdatePublishStatus(int id, [FromBody] UpdatePortfolioPublishRequest request)
     {
         try
@@ -162,8 +199,17 @@ public class PortfoliosController : ControllerBase
 
     /// <summary>
     /// Delete portfolio and all related data.
+    /// This will cascade delete all sections, items, media, profile, and theme.
     /// </summary>
+    /// <param name="id">Portfolio ID to delete</param>
+    /// <returns>Success message</returns>
+    /// <response code="200">Portfolio deleted</response>
+    /// <response code="404">Portfolio not found</response>
+    /// <response code="401">Unauthorized - JWT token required</response>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> DeletePortfolio(int id)
     {
         try
