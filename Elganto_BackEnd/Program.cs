@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 using Elganto_BackEnd.Domain.Entities;
 using Elganto_BackEnd.Infrastructure.Data;
 using Elganto_BackEnd.Application.Interfaces;
@@ -50,6 +53,47 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
 
 // ============================================================================
+// JWT AUTHENTICATION CONFIGURATION
+// ============================================================================
+var jwtSettings = builder.Configuration.GetSection("Jwt");
+var key = jwtSettings["Key"] ?? "your-secret-key-here-change-in-production-to-use-keyvault-minimum-32-chars";
+var issuer = jwtSettings["Issuer"] ?? "eleganto-backend";
+var audience = jwtSettings["Audience"] ?? "eleganto-frontend";
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = issuer,
+        ValidAudience = audience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+        ClockSkew = TimeSpan.Zero
+    };
+
+    // Enable Swagger to work with JWT
+    options.Events = new JwtBearerEvents
+    {
+        OnAuthenticationFailed = context =>
+        {
+            if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
+            {
+                context.Response.Headers.Add("Token-Expired", "true");
+            }
+            return Task.CompletedTask;
+        }
+    };
+});
+
+// ============================================================================
 // CORS CONFIGURATION
 // ============================================================================
 // Allow Blazor and localhost for development (Scalar & Swagger also need access to schema)
@@ -70,7 +114,25 @@ builder.Services.AddCors(options =>
 // ============================================================================
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+// ============================================================================
+// SWAGGER CONFIGURATION WITH JWT DOCUMENTATION
+// ============================================================================
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new()
+    {
+        Title = "Eleganto API",
+        Version = "v1.0",
+        Description = "Portfolio Management System API",
+        Contact = new() { Name = "Eleganto Team", Email = "support@eleganto.com" }
+    });
+
+    // Include XML comments for better documentation
+    var xmlFile = Path.Combine(AppContext.BaseDirectory, "Elganto_BackEnd.xml");
+    if (File.Exists(xmlFile))
+        c.IncludeXmlComments(xmlFile);
+});
 
 var app = builder.Build();
 

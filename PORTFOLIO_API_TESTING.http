@@ -1,0 +1,344 @@
+@baseUrl = https://localhost:7240/api
+@contentType = application/json
+
+### ============================================================================
+### PORTFOLIO API - COMPLETE TESTING GUIDE
+### ============================================================================
+
+### ============================================================================
+### 1. PORTFOLIO ENDPOINTS
+### ============================================================================
+
+### Create Portfolio
+POST {{baseUrl}}/portfolios
+Content-Type: {{contentType}}
+
+{
+  "userId": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+### Get User Portfolio
+GET {{baseUrl}}/portfolios/user/550e8400-e29b-41d4-a716-446655440000
+
+### Get Portfolio by ID
+GET {{baseUrl}}/portfolios/1
+
+### Update Portfolio Publish Status
+PUT {{baseUrl}}/portfolios/1/publish
+Content-Type: {{contentType}}
+
+{
+  "isPublished": true
+}
+
+### Delete Portfolio
+DELETE {{baseUrl}}/portfolios/1
+
+### ============================================================================
+### 2. PROFILE ENDPOINTS
+### ============================================================================
+
+### Get Profile
+GET {{baseUrl}}/portfolios/1/profile
+
+### Create/Update Profile
+PUT {{baseUrl}}/portfolios/1/profile
+Content-Type: {{contentType}}
+
+{
+  "fullName": "John Doe",
+  "title": "Software Developer",
+  "bio": "Passionate about creating amazing web applications",
+  "profileImageUrl": "https://example.com/profile.jpg",
+  "location": "New York, USA",
+  "email": "john@example.com",
+  "phone": "+1234567890"
+}
+
+### ============================================================================
+### 3. THEME ENDPOINTS
+### ============================================================================
+
+### Get Theme
+GET {{baseUrl}}/portfolios/1/theme
+
+### Update Theme
+PUT {{baseUrl}}/portfolios/1/theme
+Content-Type: {{contentType}}
+
+{
+  "primaryColor": "#FF5733",
+  "backgroundColor": "#F5F5F5",
+  "textColor": "#222222",
+  "fontFamily": "Open Sans",
+  "layout": "grid",
+  "backgroundType": "solid",
+  "backgroundValue": "#F5F5F5"
+}
+
+### ============================================================================
+### 4. SECTION ENDPOINTS
+### ============================================================================
+
+### Get All Sections
+GET {{baseUrl}}/portfolios/1/sections
+
+### Get Single Section
+GET {{baseUrl}}/portfolios/1/sections/1
+
+### Create Section
+POST {{baseUrl}}/portfolios/1/sections
+Content-Type: {{contentType}}
+
+{
+  "type": "about",
+  "title": "About Me",
+  "position": 1,
+  "isVisible": true
+}
+
+### Create Projects Section
+POST {{baseUrl}}/portfolios/1/sections
+Content-Type: {{contentType}}
+
+{
+  "type": "projects",
+  "title": "My Projects",
+  "position": 2,
+  "isVisible": true
+}
+
+### Update Section
+PUT {{baseUrl}}/portfolios/1/sections/1
+Content-Type: {{contentType}}
+
+{
+  "title": "About Me - Updated",
+  "position": 1,
+  "isVisible": true
+}
+
+### Delete Section
+DELETE {{baseUrl}}/portfolios/1/sections/1
+
+### ============================================================================
+### 5. SECTION ITEMS ENDPOINTS
+### ============================================================================
+
+### Get All Items in Section
+GET {{baseUrl}}/portfolios/1/sections/2/items
+
+### Get Single Item
+GET {{baseUrl}}/portfolios/1/sections/2/items/1
+
+### Create Section Item (Project)
+POST {{baseUrl}}/portfolios/1/sections/2/items
+Content-Type: {{contentType}}
+
+{
+  "contentJson": "{\"title\": \"My Awesome Project\", \"description\": \"A revolutionary web application\", \"technologies\": [\"C#\", \"React\", \"SQL Server\"], \"link\": \"https://project.com\", \"image\": \"https://example.com/image.jpg\"}",
+  "position": 1
+}
+
+### Create Section Item (Skill)
+POST {{baseUrl}}/portfolios/1/sections/3/items
+Content-Type: {{contentType}}
+
+{
+  "contentJson": "{\"name\": \"C#\", \"level\": 95, \"category\": \"Backend\"}",
+  "position": 1
+}
+
+### Create Section Item (Experience)
+POST {{baseUrl}}/portfolios/1/sections/4/items
+Content-Type: {{contentType}}
+
+{
+  "contentJson": "{\"position\": \"Senior Developer\", \"company\": \"TechCorp Inc\", \"duration\": \"2020-2024\", \"description\": \"Led development of multiple projects\"}",
+  "position": 1
+}
+
+### Update Section Item
+PUT {{baseUrl}}/portfolios/1/sections/2/items/1
+Content-Type: {{contentType}}
+
+{
+  "contentJson": "{\"title\": \"Updated Project\", \"description\": \"Even better now\"}",
+  "position": 1
+}
+
+### Delete Section Item
+DELETE {{baseUrl}}/portfolios/1/sections/2/items/1
+
+### ============================================================================
+### 6. MEDIA ENDPOINTS
+### ============================================================================
+
+### Get All Media Files
+GET {{baseUrl}}/portfolios/1/media
+
+### Get Single Media File
+GET {{baseUrl}}/portfolios/1/media/1
+
+### Upload/Add Media
+POST {{baseUrl}}/portfolios/1/media
+Content-Type: {{contentType}}
+
+{
+  "url": "https://cdn.example.com/project-screenshot.jpg",
+  "type": "image/jpeg",
+  "fileName": "project-screenshot.jpg"
+}
+
+### Add Video Media
+POST {{baseUrl}}/portfolios/1/media
+Content-Type: {{contentType}}
+
+{
+  "url": "https://cdn.example.com/demo.mp4",
+  "type": "video/mp4",
+  "fileName": "portfolio-demo.mp4"
+}
+
+### Delete Media
+DELETE {{baseUrl}}/portfolios/1/media/1
+
+### ============================================================================
+### COMPLETE WORKFLOW - SETUP NEW PORTFOLIO
+### ============================================================================
+
+### Step 1: Create Portfolio
+POST {{baseUrl}}/portfolios
+Content-Type: {{contentType}}
+
+{
+  "userId": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+# Response contains: portfolioId (use 1 in examples below)
+
+### Step 2: Update Profile
+PUT {{baseUrl}}/portfolios/1/profile
+Content-Type: {{contentType}}
+
+{
+  "fullName": "Jane Smith",
+  "title": "Full Stack Developer",
+  "bio": "Creating beautiful and functional web applications",
+  "profileImageUrl": "https://example.com/jane.jpg",
+  "location": "San Francisco, CA",
+  "email": "jane@example.com",
+  "phone": "+1987654321"
+}
+
+### Step 3: Customize Theme
+PUT {{baseUrl}}/portfolios/1/theme
+Content-Type: {{contentType}}
+
+{
+  "primaryColor": "#007BFF",
+  "backgroundColor": "#FFFFFF",
+  "textColor": "#333333",
+  "fontFamily": "Inter",
+  "layout": "minimal",
+  "backgroundType": "solid",
+  "backgroundValue": "#FFFFFF"
+}
+
+### Step 4: Create About Section
+POST {{baseUrl}}/portfolios/1/sections
+Content-Type: {{contentType}}
+
+{
+  "type": "about",
+  "title": "About Me",
+  "position": 1,
+  "isVisible": true
+}
+
+### Step 5: Create Projects Section
+POST {{baseUrl}}/portfolios/1/sections
+Content-Type: {{contentType}}
+
+{
+  "type": "projects",
+  "title": "Featured Projects",
+  "position": 2,
+  "isVisible": true
+}
+
+### Step 6: Create Skills Section
+POST {{baseUrl}}/portfolios/1/sections
+Content-Type: {{contentType}}
+
+{
+  "type": "skills",
+  "title": "My Skills",
+  "position": 3,
+  "isVisible": true
+}
+
+### Step 7: Add Project Item
+POST {{baseUrl}}/portfolios/1/sections/2/items
+Content-Type: {{contentType}}
+
+{
+  "contentJson": "{\"title\": \"Eleganto Portfolio\", \"description\": \"A beautiful portfolio builder platform\", \"technologies\": [\"ASP.NET Core\", \"Blazor\", \"SQL Server\"], \"link\": \"https://eleganto.com\"}",
+  "position": 1
+}
+
+### Step 8: Add Skills
+POST {{baseUrl}}/portfolios/1/sections/3/items
+Content-Type: {{contentType}}
+
+{
+  "contentJson": "{\"name\": \"C#\", \"level\": 95, \"category\": \"Backend\"}",
+  "position": 1
+}
+
+### Step 9: Upload Media
+POST {{baseUrl}}/portfolios/1/media
+Content-Type: {{contentType}}
+
+{
+  "url": "https://example.com/portfolio-screenshot.png",
+  "type": "image/png",
+  "fileName": "portfolio-screenshot.png"
+}
+
+### Step 10: Publish Portfolio
+PUT {{baseUrl}}/portfolios/1/publish
+Content-Type: {{contentType}}
+
+{
+  "isPublished": true
+}
+
+### ============================================================================
+### NOTES
+### ============================================================================
+
+###
+### Base URLs:
+###   - Development: https://localhost:7240/api or http://localhost:5203/api
+###   - Replace with your actual URL
+###
+### Expected Status Codes:
+###   - 200: Success (GET, PUT)
+###   - 201: Created (POST)
+###   - 400: Bad Request
+###   - 404: Not Found
+###   - 500: Internal Server Error
+###
+### JSON Content Examples:
+###   - Project: {title, description, technologies, link, image}
+###   - Skill: {name, level (0-100), category}
+###   - Experience: {position, company, duration, description}
+###   - Education: {school, degree, field, duration, description}
+###
+### Testing Tips:
+###   - Copy userId from user registration response
+###   - Use returned IDs for subsequent requests
+###   - Keep track of portfolioId, sectionId for nested resources
+###   - Test with Swagger/Scalar UI for interactive experience
+###
