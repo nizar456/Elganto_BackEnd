@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\$(AssemblyName).xml</DocumentationFile>
+    <UserSecretsId>50d1d3d6-eb21-490a-a7ae-96659fac5c87</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

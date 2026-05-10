@@ -50,7 +50,6 @@ public class AuthController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
-
         // Build callback URL for email verification
         var baseUrl = $"{Request.Scheme}://{Request.Host}";
         var callbackUrl = $"{baseUrl}/api/auth/verify-email";
